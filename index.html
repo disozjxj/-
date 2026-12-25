@@ -82,7 +82,7 @@ h2.sec small{color:var(--mu);font-weight:600}
 .ghost{position:fixed;z-index:90;pointer-events:none;background:var(--card);border-radius:20px;padding:10px 14px;font-weight:800;box-shadow:var(--sh);border:2px solid var(--g);white-space:nowrap}
 .cf{position:fixed;z-index:95;width:9px;height:9px;border-radius:3px;pointer-events:none}
 #splash{position:fixed;inset:0;z-index:200;background:var(--y);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px;text-align:center;color:#3b2f00;transition:transform .6s cubic-bezier(.7,0,.3,1)}
-#splash.out{transform:translateY(-100%)}#splash svg{width:230px;animation:rock 2.4s ease-in-out infinite;transform-origin:50% 90%}
+#splash[hidden]{display:none!important}#splash.out{transform:translateY(-100%)}#splash svg{width:230px;animation:rock 2.4s ease-in-out infinite;transform-origin:50% 90%}
 #splash h1{font-size:3.2rem}#splash p{margin:0 0 24px;font-weight:600;font-size:1.15rem;opacity:.8}#splash .btn{max-width:320px;height:62px;font-size:1.2rem;box-shadow:0 6px 0 var(--gd)}
 @keyframes rock{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-6px)}}
 @keyframes breathe{50%{transform:scale(1.045)}}@keyframes pulse{50%{opacity:.5;transform:scale(1.08)}}
@@ -175,6 +175,7 @@ const kw=Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,5).map(a=>a[0]);return
 function voiceQuery(){if(!SR)return toast('Голосовой ввод недоступен в этом браузере');const r=new SR(),b=$('#qmic');r.lang='ru-RU';b.classList.add('on');r.onresult=e=>{S.q=e.results[0][0].transcript;render()};r.onend=()=>b.classList.remove('on');r.onerror=()=>{b.classList.remove('on')};try{r.start();hap()}catch(e){}}
 /* ---------- audio ---------- */
 const A=new Audio();let curId=null;A.ontimeupdate=()=>{const b=document.querySelector(`.vc[data-id="${curId}"] .play`);b&&b.style.setProperty('--p',A.currentTime/(A.duration||1)*100)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!A.paused){A.pause()}if(document.hidden&&curId){A.removeAttribute('src');A.load();curId=null}});
 A.onended=A.onpause=()=>{document.querySelectorAll('.play span').forEach(s=>s.textContent='▶')};A.onplay=()=>{const s=document.querySelector(`.vc[data-id="${curId}"] .play span`);s&&(s.textContent='❚❚')};
 function play(id){const v=S.voices.find(x=>x.id===id);if(curId===id&&!A.paused)return A.pause();if(curId!==id){A.src=URL.createObjectURL(v.blob);curId=id}A.play().catch(()=>toast('Не удалось воспроизвести'))}
 /* ---------- sheets ---------- */
@@ -240,6 +241,6 @@ document.addEventListener('click',e=>{const a=e.target.closest('.sel-bar [data-a
 let tapN=0;document.addEventListener('click',e=>{if(e.target.closest('.av')){const n=prompt('Как тебя зовут?',localStorage.vbName||'');if(n){localStorage.vbName=n;render()}}if(e.target.closest('h1')&&++tapN>4){tapN=0;sheet('<h3>Данные</h3><button class="btn" id="bk">Полный бэкап (JSON)</button><button class="btn l" id="rs">Восстановить из бэкапа</button><button class="btn l" id="za">ZIP со всем</button>').onclick=e=>{if(e.target.id=='bk')backup();if(e.target.id=='rs')restore();if(e.target.id=='za')exportZip(S.voices,'Все коробки')}}});
 async function load(){S.voices=await all('voices');S.boxes=await all('boxes')}
 (async()=>{await load();render();
-if(!localStorage.vbSplash){const s=$('#splash');s.hidden=false;s.innerHTML=`${boxSvg({hue:96,sticker:'🎙'},true)}<h1>Коробки</h1><p>Твои голоса. В красивых коробках.</p><button class="btn" id="go">Начать</button>`;$('#go').onclick=()=>{localStorage.vbSplash=1;hap([10,30,10]);s.classList.add('out');setTimeout(()=>s.remove(),700)}}
+if(localStorage.vbSplash){$('#splash').remove()}else{const s=$('#splash');s.hidden=false;s.innerHTML=`${boxSvg({hue:96,sticker:'🎙'},true)}<h1>Коробки</h1><p>Твои голоса. В красивых коробках.</p><button class="btn" id="go">Начать</button>`;$('#go').onclick=()=>{localStorage.vbSplash=1;hap([10,30,10]);s.classList.add('out');setTimeout(()=>s.remove(),700)}}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');navigator.storage&&navigator.storage.persist&&navigator.storage.persist()})();
 </script></body></html>
