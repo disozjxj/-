@@ -93,7 +93,22 @@ h2.sec small{color:var(--mu);font-weight:600}
 @keyframes jump{0%{transform:none}30%{transform:translateY(-22px) scale(1.06)}60%{transform:translateY(0) scale(.96)}100%{transform:none}}
 @keyframes drop{0%{transform:translateY(-200px) scale(.4);opacity:0}60%{transform:translateY(8px)}100%{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
-</style></head><body>
+
+#bgfx{position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 12% 8%,rgba(255,214,10,.45),transparent 38%),radial-gradient(circle at 92% 22%,rgba(88,204,2,.28),transparent 42%),radial-gradient(circle at 70% 85%,rgba(255,120,120,.18),transparent 40%),linear-gradient(170deg,#e4fbcf 0%,#fff7da 52%,#ffe7a8 100%)}
+@media(prefers-color-scheme:dark){#bgfx{background:radial-gradient(circle at 12% 8%,rgba(255,200,0,.18),transparent 38%),radial-gradient(circle at 92% 22%,rgba(88,204,2,.22),transparent 42%),linear-gradient(170deg,#031a0a 0%,#0a2a12 60%,#10200a 100%)}}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:250}
+.gar{position:relative;display:flex;justify-content:space-between;height:30px;padding:0 6px;margin:0 -4px}
+.gar:before{content:"";position:absolute;left:0;right:0;top:3px;height:2px;border-radius:2px;background:#2d7a0a;opacity:.55}
+.gar i{width:11px;height:15px;margin-top:4px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 12px var(--c);animation:tw 1.6s ease-in-out infinite}
+.gar i:nth-child(even){margin-top:11px}
+@keyframes tw{50%{opacity:.35;transform:scale(.88)}}
+.fab{transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .25s,box-shadow .15s}.fab.hide{transform:translateY(120px) scale(.8);opacity:0;pointer-events:none}
+.ac .txb{background:var(--y);color:#4a3800}
+.vc{min-width:0;overflow-wrap:anywhere}
+#splash{background:radial-gradient(circle at 50% 28%,#8cec2a,#2c8a00 55%,#0d4200)!important;color:#fff7cf!important}
+#splash h1{color:#FFD60A;text-shadow:0 4px 0 rgba(0,0,0,.2)}#splash p{color:#fff}
+#splash .btn{background:var(--y)!important;color:#4a3800!important;box-shadow:0 6px 0 #d9a400!important}
+</style></head><body><div id="bgfx"></div><canvas id="snow"></canvas>
 <label id="hx" style="position:fixed;opacity:0;pointer-events:none"><input type="checkbox" switch></label>
 <div id="app"></div><div id="recbar" role="status"></div><div id="layer"></div><div id="splash" hidden></div>
 <script>
@@ -112,23 +127,25 @@ function boxSvg(b,open){const h=b.hue,f=`hsl(${h} 95% 38%)`,f2=`hsl(${h} 90% 30%
 return `<svg viewBox="0 0 120 110" aria-hidden="true" class="${open?'open':''}"><ellipse cx="60" cy="102" rx="46" ry="6" fill="rgba(0,0,0,.12)"/><rect x="12" y="40" width="96" height="58" rx="14" fill="${f2}"/><rect x="12" y="44" width="96" height="54" rx="14" fill="${f}"/><rect x="54" y="44" width="12" height="54" fill="#FFC800"/><text x="30" y="82" font-size="22" text-anchor="middle">${b.sticker||'🌱'}</text><g class="lid"><rect x="5" y="26" width="110" height="24" rx="11" fill="${f2}" transform="translate(0,3)"/><rect x="5" y="26" width="110" height="24" rx="11" fill="${l}"/><rect x="9" y="29" width="102" height="6" rx="3" fill="${l2}" opacity=".6"/><rect x="54" y="26" width="12" height="24" fill="#FFD60A"/><path d="M60 26c-14-18-24-6-12 0zM60 26c14-18 24-6 12 0z" fill="#FFC800"/></g></svg>`}
 const wfHtml=p=>'<div class="wf" aria-hidden="true">'+(p||[]).map(v=>`<i style="height:${Math.max(8,v*100)}%"></i>`).join('')+'</div>';
 function vcard(v,cls=''){const b=S.boxes.find(x=>x.id===v.box);
-const t=v.pending?'<div class="sk"></div><div class="sk" style="width:70%"></div>':`<p class="tx ${v.text?'':'mu'}">${esc(v.text||'Транскрипт недоступен — но голос сохранён ✨')}</p>`;
+const t=v.pending?'<div class="sk"></div><div class="sk" style="width:70%"></div>':'';
 return `<article class="vc ${cls} ${S.sel.has(v.id)?'sel':''}" data-id="${v.id}"><div class="vh">${wfHtml(v.peaks)}<div class="vm"><b>${esc(v.title)}</b><small>${fmt(v.dur)} · ${dt(v.date)}${b?' · '+esc(b.name):''}</small></div></div>${t}
-<div class="ac"><button class="play" data-a="play" aria-label="Слушать"><span>▶</span></button><button class="box" data-a="tobox">В коробку</button><button data-a="ren" aria-label="Переименовать">✏️</button><button data-a="share" aria-label="Поделиться">↗︎</button><button class="rm" data-a="del" aria-label="Удалить">🗑</button></div></article>`}
+<div class="ac"><button class="play" data-a="play" aria-label="Слушать"><span>▶</span></button>${v.pending?'':'<button class="txb" data-a="text">📝 Текст</button>'}<button class="box" data-a="tobox">В коробку</button><button data-a="ren" aria-label="Переименовать">✏️</button><button data-a="share" aria-label="Поделиться">↗︎</button><button class="rm" data-a="del" aria-label="Удалить">🗑</button></div></article>`}
 function render(){const inbox=S.voices.filter(v=>!v.box).sort((a,b)=>b.date-a.date);const q=S.q.trim();
 const last=S.voices.length?Math.max(...S.voices.map(v=>v.date)):0,idle=Date.now()-last>864e5;
 const h=new Date().getHours(),gr=h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер';
 let list;if(q){const r=semSearch(q);list=`<h2 class="sec">Нашлось <small>${r.length}</small></h2>`+(r.length?r.map(v=>vcard(v)).join('<div style="height:12px"></div>'):'<div class="empty"><span class="e">🔍</span>Ничего похожего. Попробуй другими словами.</div>')}
 else list=`<h2 class="sec">Последние <small>${inbox.length?'ещё не в коробках':''}</small></h2>`+(inbox.length?`<div class="hs">${inbox.slice(0,12).map(v=>vcard(v)).join('')}</div>`:`<div class="empty"><span class="e">🎙</span>Здесь будут твои свежие голоса.<br>Зажми зелёную кнопку и скажи что угодно — например, идею на вечер.</div>`);
-$('#app').innerHTML=`<div class="top"><div><small>${gr}</small><h1>Коробки</h1></div><div class="av">${esc((localStorage.vbName||'Я')[0].toUpperCase())}</div></div>
+$('#app').innerHTML=`<div class="gar" aria-hidden="true">${Array.from({length:14},(_,i)=>`<i style="--c:${['#ff4b4b','#FFC800','#58CC02','#2fa8ff'][i%4]};animation-delay:${i*.18}s"></i>`).join('')}</div><div class="top"><div><small>${gr}</small><h1>Коробки 🎄</h1></div><div class="av">${esc((localStorage.vbName||'Я')[0].toUpperCase())}</div></div>
 <div class="search"><input id="q" type="search" placeholder="Найди по смыслу: «про усталость»" value="${esc(S.q)}" aria-label="Поиск"><button class="ib" id="qmic" aria-label="Спросить голосом">🎤</button></div>
 <div class="rz"><div class="hint" id="hint">Зажми и говори · или потяни вверх</div><div class="lockz" id="lockz">🔒 отпусти — запись продолжится</div><canvas id="wave"></canvas>
 <button id="rec" aria-label="Запись. Зажмите и говорите, или потяните вверх, чтобы зафиксировать"><span class="l"><svg viewBox="0 0 24 24" fill="#fff"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Запись</span></button></div>
 ${list}
-<h2 class="sec">Мои коробки <small>${S.boxes.length}</small></h2>
+<h2 class="sec" id="boxh">Мои коробки <small>${S.boxes.length}</small></h2>
 ${S.boxes.length?`<div class="grid">${S.boxes.map(b=>{const n=S.voices.filter(v=>v.box===b.id).length;return `<button class="bx ${idle?'breathe':''}" data-box="${b.id}" aria-label="Коробка ${esc(b.name)}, голосов: ${n}">${n?`<span class="bd">${n}</span>`:''}${boxSvg(b)}<b>${esc(b.name)}</b><small>${n?n+' '+(n%10==1&&n!=11?'голос':n%10>1&&n<5||n%10>1&&n%10<5&&(n<10||n>20)?'голоса':'голосов'):'пока пусто'}</small></button>`}).join('')}</div>`:`<div class="empty"><span class="e">📦</span>Коробок пока нет. Создай первую — например, «Идеи» или «Мысли на ночь».</div>`}
-${S.sel.size?`<div class="sel-bar"><button class="s" data-a="unsel">Отмена</button><button data-a="tobox-sel">В коробку (${S.sel.size})</button></div>`:`<button class="fab" id="fab">+ Новая коробка</button>`}`;
-bindRec()}
+${S.sel.size?`<div class="sel-bar"><button class="s" data-a="unsel">Отмена</button><button data-a="tobox-sel">В коробку (${S.sel.size})</button></div>`:`<button class="fab hide" id="fab">+ Новая коробка</button>`}`;
+bindRec();updFab()}
+function updFab(){const f=$('#fab'),b=$('#boxh');if(f&&b)f.classList.toggle('hide',b.getBoundingClientRect().top>innerHeight*.78)}
+addEventListener('scroll',updFab,{passive:true});addEventListener('resize',updFab);
 /* ---------- recording ---------- */
 const R={on:false,locked:false};let wctx,raf;
 function bindRec(){const b=$('#rec');if(!b)return;let sx,sy,t0,ready;
@@ -142,7 +159,7 @@ $('#qmic').onclick=voiceQuery;$('#fab')&&($('#fab').onclick=newBox)}
 function lockUI(){const r=$('#recbar');r.classList.add('show');const upd=()=>{if(!R.on||!R.locked)return;r.innerHTML=`<span><i class="dot"></i>${fmt((Date.now()-R.t0)/1e3)}</span><b data-a="stop">Стоп</b>`;setTimeout(upd,250)};upd()}
 document.addEventListener('click',e=>{if(e.target.closest('#recbar [data-a=stop]'))stopRec()});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-async function startRec(){R.on=true;R.locked=false;const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});R.st=st;
+async function startRec(){R.on=true;R.locked=false;clearTimeout(R.rel);let st=R.keep;if(!st||!st.getTracks().some(t=>t.readyState==='live'))st=R.keep=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});st.getTracks().forEach(t=>t.enabled=true);R.st=st;
 const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
 R.mr=new MediaRecorder(st,mime?{mimeType:mime}:{});R.ch=[];R.mr.ondataavailable=e=>e.data.size&&R.ch.push(e.data);R.mr.start(250);R.t0=Date.now();R.text='';R.peaks=[];R.max=0;
 const AC=window.AudioContext||window.webkitAudioContext;wctx=wctx||new AC();wctx.resume&&wctx.resume();const src=wctx.createMediaStreamSource(st),an=wctx.createAnalyser();an.fftSize=256;src.connect(an);R.an=an;R.src=src;
@@ -153,7 +170,7 @@ const loop=()=>{if(!R.on)return;R.an.getByteTimeDomainData(buf);let s=0;for(cons
 x.clearRect(0,0,w,h);const cx=w/2,cy=h/2,N=64,base=88;R.an.getByteFrequencyData(buf);for(let i=0;i<N;i++){const a=i/N*Math.PI*2,m=buf[(i%32)*2]/255,L=6+m*54*(1+Math.min(1,rms*5));x.strokeStyle=i%5==0?'#FFC800':'#58CC02';x.globalAlpha=.4+m*.6;x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(cx+Math.cos(a)*base,cy+Math.sin(a)*base);x.lineTo(cx+Math.cos(a)*(base+L),cy+Math.sin(a)*(base+L));x.stroke()}
 const hint=$('#hint');if(hint&&!R.locked)hint.textContent='● '+fmt((Date.now()-R.t0)/1e3);raf=requestAnimationFrame(loop)};loop()}
 async function stopRec(cancel){if(!R.on)return;R.on=false;R.srStop=true;cancelAnimationFrame(raf);try{R.sr&&R.sr.stop()}catch(e){}
-const mr=R.mr,dur=(Date.now()-R.t0)/1e3;const done=new Promise(r=>mr.onstop=r);mr.stop();await done;R.st.getTracks().forEach(t=>t.stop());R.src&&R.src.disconnect();$('#recbar').classList.remove('show');hap(20);
+const mr=R.mr,dur=(Date.now()-R.t0)/1e3;const done=new Promise(r=>mr.onstop=r);mr.stop();await done;R.st.getTracks().forEach(t=>t.enabled=false);R.rel=setTimeout(()=>{R.keep&&R.keep.getTracks().forEach(t=>t.stop());R.keep=null},180000);R.src&&R.src.disconnect();$('#recbar').classList.remove('show');hap(20);
 const peaks=R.peaks.length?Array.from({length:12},(_,i)=>R.peaks[Math.floor(i/12*R.peaks.length)]||.1):Array(12).fill(.1);
 if(cancel){render();return}if(R.max<.015)toast('Кажется, было тихо 🤫 Попробуй ближе к микрофону');
 const blob=new Blob(R.ch,{type:mr.mimeType||'audio/mp4'});const v={id:uid(),title:'Голос · '+dt(Date.now()),blob,dur,date:Date.now(),text:'',box:null,peaks,pending:true,mime:blob.type};S.voices.push(v);render();
@@ -175,7 +192,7 @@ const kw=Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,5).map(a=>a[0]);return
 function voiceQuery(){if(!SR)return toast('Голосовой ввод недоступен в этом браузере');const r=new SR(),b=$('#qmic');r.lang='ru-RU';b.classList.add('on');r.onresult=e=>{S.q=e.results[0][0].transcript;render()};r.onend=()=>b.classList.remove('on');r.onerror=()=>{b.classList.remove('on')};try{r.start();hap()}catch(e){}}
 /* ---------- audio ---------- */
 const A=new Audio();let curId=null;A.ontimeupdate=()=>{const b=document.querySelector(`.vc[data-id="${curId}"] .play`);b&&b.style.setProperty('--p',A.currentTime/(A.duration||1)*100)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!A.paused){A.pause()}if(document.hidden&&curId){A.removeAttribute('src');A.load();curId=null}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!R.on&&R.keep){R.keep.getTracks().forEach(t=>t.stop());R.keep=null}if(document.hidden&&!A.paused){A.pause()}if(document.hidden&&curId){A.removeAttribute('src');A.load();curId=null}});
 A.onended=A.onpause=()=>{document.querySelectorAll('.play span').forEach(s=>s.textContent='▶')};A.onplay=()=>{const s=document.querySelector(`.vc[data-id="${curId}"] .play span`);s&&(s.textContent='❚❚')};
 function play(id){const v=S.voices.find(x=>x.id===id);if(curId===id&&!A.paused)return A.pause();if(curId!==id){A.src=URL.createObjectURL(v.blob);curId=id}A.play().catch(()=>toast('Не удалось воспроизвести'))}
 /* ---------- sheets ---------- */
@@ -234,7 +251,7 @@ document.addEventListener('click',async e=>{const c=e.target.closest('.vc');cons
 if(bx&&!c){openBox(bx.dataset.box);return}if(!c)return;if(c._lp){c._lp=0;return}const id=c.dataset.id,v=S.voices.find(x=>x.id===id),a=e.target.closest('[data-a]');
 if(!a){if(S.sel.size)return sel(id);const t=e.target.closest('.tx');t&&t.classList.toggle('open');return}
 const k=a.dataset.a;hap(6);
-if(k=='play')play(id);if(k=='tobox')pickBox([id]);if(k=='share')share(v);
+if(k=='text')sheet(`<h3>${esc(v.title)}</h3><small style="color:var(--mu);font-weight:600">${fmt(v.dur)} · ${dt(v.date)}</small><p style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:1.05rem">${esc(v.text||'Транскрипт недоступен — но голос сохранён ✨')}</p><button class="btn l" id="cp">Скопировать текст</button>`).querySelector('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(v.text||'');toast('Скопировано ✓')};if(k=='play')play(id);if(k=='tobox')pickBox([id]);if(k=='share')share(v);
 if(k=='ren'){const n=prompt('Новое название',v.title);if(n){v.title=n;await put('voices',v);c.querySelector('.vm b').textContent=n}}
 if(k=='del'){c.classList.add('gone');setTimeout(async()=>{await rmv('voices',id);S.voices=S.voices.filter(x=>x.id!==id);S.sel.delete(id);S.openBox?openBox(S.openBox,true):0;render()},550)}});
 document.addEventListener('click',e=>{const a=e.target.closest('.sel-bar [data-a]');if(!a)return;if(a.dataset.a=='unsel'){S.sel.clear();render()}else pickBox([...S.sel])});
@@ -243,4 +260,8 @@ async function load(){S.voices=await all('voices');S.boxes=await all('boxes')}
 (async()=>{await load();render();
 if(localStorage.vbSplash){$('#splash').remove()}else{const s=$('#splash');s.hidden=false;s.innerHTML=`${boxSvg({hue:96,sticker:'🎙'},true)}<h1>Коробки</h1><p>Твои голоса. В красивых коробках.</p><button class="btn" id="go">Начать</button>`;$('#go').onclick=()=>{localStorage.vbSplash=1;hap([10,30,10]);s.classList.add('out');setTimeout(()=>s.remove(),700)}}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');navigator.storage&&navigator.storage.persist&&navigator.storage.persist()})();
+
+(()=>{const c=$('#snow'),x=c.getContext('2d');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;let w,hh,dpr=Math.min(2,devicePixelRatio||1);const rs=()=>{w=c.width=innerWidth*dpr;hh=c.height=innerHeight*dpr};rs();addEventListener('resize',rs);
+const F=Array.from({length:38},()=>({x:Math.random()*w,y:Math.random()*hh,r:(1.5+Math.random()*3)*dpr,s:.25+Math.random()*.7,d:Math.random()*6.3}));
+const L=()=>{if(!document.hidden){x.clearRect(0,0,w,hh);for(const f of F){f.y+=f.s*dpr;f.d+=.01;f.x+=Math.sin(f.d)*.4*dpr;if(f.y>hh+10){f.y=-10;f.x=Math.random()*w}x.beginPath();x.arc(f.x,f.y,f.r,0,6.3);x.fillStyle='rgba(255,255,255,.92)';x.fill();x.strokeStyle='rgba(70,150,20,.28)';x.lineWidth=dpr;x.stroke()}}requestAnimationFrame(L)};L()})();
 </script></body></html>
