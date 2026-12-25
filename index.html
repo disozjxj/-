@@ -1,7 +1,7 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Коробки">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Коробки">
 <meta name="theme-color" content="#FFC800"><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><title>Коробки</title>
 <style>
@@ -108,6 +108,14 @@ h2.sec small{color:var(--mu);font-weight:600}
 #splash{background:radial-gradient(circle at 50% 28%,#8cec2a,#2c8a00 55%,#0d4200)!important;color:#fff7cf!important}
 #splash h1{color:#FFD60A;text-shadow:0 4px 0 rgba(0,0,0,.2)}#splash p{color:#fff}
 #splash .btn{background:var(--y)!important;color:#4a3800!important;box-shadow:0 6px 0 #d9a400!important}
+
+meta{}
+html,body{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar,::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
+#bgfx{background:linear-gradient(180deg,#14700a 0,#2f9a00 calc(env(safe-area-inset-top) + 70px),rgba(88,204,2,0) 340px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 140' preserveAspectRatio='none'%3E%3Cpath d='M0 96 Q100 56 200 90 T400 72 V140 H0Z' fill='%23ffffff' fill-opacity='.9'/%3E%3Cpath d='M18.599999999999998 100 L34 62.599999999999994 L49.400000000000006 100Z M21.9 80 L34 47.0 L46.1 80Z M58.8 100 L70 72.8 L81.2 100Z M61.2 80 L70 56.0 L78.8 80Z M321.2 100 L338 59.2 L354.8 100Z M324.8 80 L338 44.0 L351.2 80Z M360.1 100 L372 71.1 L383.9 100Z M362.65 80 L372 54.5 L381.35 80Z' fill='%231c6b0a'/%3E%3C/svg%3E") bottom/100% 140px no-repeat,radial-gradient(circle at 10% 45%,rgba(255,214,10,.4),transparent 36%),radial-gradient(circle at 95% 60%,rgba(255,90,90,.16),transparent 40%),linear-gradient(170deg,#d9f8c0 0%,#fff6d2 50%,#ffe3a0 100%)}
+#bgfx:after{content:"";position:absolute;inset:0;background:radial-gradient(2px 2px at 30px 40px,#fff 50%,transparent 52%),radial-gradient(2.5px 2.5px at 110px 120px,#FFD60A 50%,transparent 52%),radial-gradient(2px 2px at 190px 70px,#fff 50%,transparent 52%),radial-gradient(3px 3px at 250px 180px,#FFD60A 50%,transparent 52%);background-size:280px 220px;animation:tw 3.2s ease-in-out infinite;opacity:.7}
+@media(prefers-color-scheme:dark){#bgfx{background:linear-gradient(180deg,#0b4a05 0,#146b06 calc(env(safe-area-inset-top) + 70px),rgba(20,107,6,0) 340px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 140' preserveAspectRatio='none'%3E%3Cpath d='M0 96 Q100 56 200 90 T400 72 V140 H0Z' fill='%23ffffff' fill-opacity='.9'/%3E%3Cpath d='M18.599999999999998 100 L34 62.599999999999994 L49.400000000000006 100Z M21.9 80 L34 47.0 L46.1 80Z M58.8 100 L70 72.8 L81.2 100Z M61.2 80 L70 56.0 L78.8 80Z M321.2 100 L338 59.2 L354.8 100Z M324.8 80 L338 44.0 L351.2 80Z M360.1 100 L372 71.1 L383.9 100Z M362.65 80 L372 54.5 L381.35 80Z' fill='%231c6b0a'/%3E%3C/svg%3E") bottom/100% 140px no-repeat,radial-gradient(circle at 10% 45%,rgba(255,200,0,.14),transparent 36%),linear-gradient(170deg,#031a0a 0%,#0a2a12 60%,#10200a 100%)}}
+.top h1{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.15)}.top small{color:#eaffd0}.gar:before{background:#bff59a}
 </style></head><body><div id="bgfx"></div><canvas id="snow"></canvas>
 <label id="hx" style="position:fixed;opacity:0;pointer-events:none"><input type="checkbox" switch></label>
 <div id="app"></div><div id="recbar" role="status"></div><div id="layer"></div><div id="splash" hidden></div>
@@ -152,7 +160,7 @@ function bindRec(){const b=$('#rec');if(!b)return;let sx,sy,t0,ready;
 b.onpointerdown=e=>{if(R.on)return;e.preventDefault();b.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;t0=Date.now();b.classList.add('hold');hap(12);ready=startRec().catch(()=>{b.classList.remove('hold');toast('Нужен доступ к микрофону 🎙');R.on=false})};
 b.onpointermove=e=>{if(!R.on||R.locked||sy==null)return;const dy=Math.min(0,e.clientY-sy);b.style.transform=`translateY(${dy}px) scale(${1.18+Math.min(.12,-dy/900)})`;const z=$('#lockz');z.classList.toggle('show',dy<-30);z.classList.toggle('hot',dy<-90);if(dy<-90&&!b._h){b._h=1;hap(15)}if(dy>-90)b._h=0};
 const end=async e=>{if(sy==null)return;const dy=Math.min(0,e.clientY-sy);sy=null;await ready;if(!R.on)return;b.style.transform='';b.classList.remove('hold');$('#lockz').classList.remove('show','hot');
-if(dy<-90){R.locked=true;lockUI();hap([10,40,10])}else if(Date.now()-t0<700){await stopRec(true);b.classList.add('bounce');setTimeout(()=>b.classList.remove('bounce'),700);toast('Слишком коротко — зажми подольше')}else await stopRec()};
+if(dy<-90){R.locked=true;lockUI();hap([10,40,10])}else if(Date.now()-t0<1000){await stopRec(true);b.classList.add('bounce');setTimeout(()=>b.classList.remove('bounce'),700);toast('Меньше секунды — не записываю')}else await stopRec()};
 b.onpointerup=end;b.onpointercancel=end;b.oncontextmenu=e=>e.preventDefault();
 $('#q').oninput=e=>{S.q=e.target.value;clearTimeout(bindRec.t);bindRec.t=setTimeout(()=>{const p=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(p,p)},250)};
 $('#qmic').onclick=voiceQuery;$('#fab')&&($('#fab').onclick=newBox)}
@@ -172,7 +180,7 @@ const hint=$('#hint');if(hint&&!R.locked)hint.textContent='● '+fmt((Date.now()
 async function stopRec(cancel){if(!R.on)return;R.on=false;R.srStop=true;cancelAnimationFrame(raf);try{R.sr&&R.sr.stop()}catch(e){}
 const mr=R.mr,dur=(Date.now()-R.t0)/1e3;const done=new Promise(r=>mr.onstop=r);mr.stop();await done;R.st.getTracks().forEach(t=>t.enabled=false);R.rel=setTimeout(()=>{R.keep&&R.keep.getTracks().forEach(t=>t.stop());R.keep=null},180000);R.src&&R.src.disconnect();$('#recbar').classList.remove('show');hap(20);
 const peaks=R.peaks.length?Array.from({length:12},(_,i)=>R.peaks[Math.floor(i/12*R.peaks.length)]||.1):Array(12).fill(.1);
-if(cancel){render();return}if(R.max<.015)toast('Кажется, было тихо 🤫 Попробуй ближе к микрофону');
+if(cancel||dur<1){if(!cancel)toast('Меньше секунды — не записываю');render();return}if(R.max<.015)toast('Кажется, было тихо 🤫 Попробуй ближе к микрофону');
 const blob=new Blob(R.ch,{type:mr.mimeType||'audio/mp4'});const v={id:uid(),title:'Голос · '+dt(Date.now()),blob,dur,date:Date.now(),text:'',box:null,peaks,pending:true,mime:blob.type};S.voices.push(v);render();
 const el=document.querySelector(`.vc[data-id="${v.id}"]`);el&&(el.classList.add('pop'),el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}));
 const text=await transcribe(R.text,blob);await new Promise(r=>setTimeout(r,900));v.text=text;v.pending=false;if(text)v.title=autoTitle(text);await put('voices',v);render();
@@ -262,6 +270,6 @@ if(localStorage.vbSplash){$('#splash').remove()}else{const s=$('#splash');s.hidd
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');navigator.storage&&navigator.storage.persist&&navigator.storage.persist()})();
 
 (()=>{const c=$('#snow'),x=c.getContext('2d');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;let w,hh,dpr=Math.min(2,devicePixelRatio||1);const rs=()=>{w=c.width=innerWidth*dpr;hh=c.height=innerHeight*dpr};rs();addEventListener('resize',rs);
-const F=Array.from({length:38},()=>({x:Math.random()*w,y:Math.random()*hh,r:(1.5+Math.random()*3)*dpr,s:.25+Math.random()*.7,d:Math.random()*6.3}));
+const F=Array.from({length:60},()=>({x:Math.random()*w,y:Math.random()*hh,r:(1.5+Math.random()*3)*dpr,s:.25+Math.random()*.7,d:Math.random()*6.3}));
 const L=()=>{if(!document.hidden){x.clearRect(0,0,w,hh);for(const f of F){f.y+=f.s*dpr;f.d+=.01;f.x+=Math.sin(f.d)*.4*dpr;if(f.y>hh+10){f.y=-10;f.x=Math.random()*w}x.beginPath();x.arc(f.x,f.y,f.r,0,6.3);x.fillStyle='rgba(255,255,255,.92)';x.fill();x.strokeStyle='rgba(70,150,20,.28)';x.lineWidth=dpr;x.stroke()}}requestAnimationFrame(L)};L()})();
 </script></body></html>
